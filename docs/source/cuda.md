@@ -133,6 +133,7 @@ used for their results.
     is_current_stream_capturing
     graph_pool_handle
     CUDAGraph
+    CUDAGraph.set_raw_cuda_graph_exec
     graph
     make_graphed_callables
     export_dot
