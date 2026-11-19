@@ -920,6 +920,10 @@ def run(
             result_dtypes,
         ),
     )
+    if len(_PLAN) > 256:
+        oldest = next(iter(_PLAN), None)
+        if oldest is not None:
+            _PLAN.pop(oldest, None)
     dev = ref.device
     outs = (
         list(out)
