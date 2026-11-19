@@ -84,6 +84,13 @@ struct TORCH_API MPSGuardImpl final
     return getStreamByID(stream.id())->query();
   }
 
+  void synchronizeStream(const Stream& stream) const override {
+    auto* mps_stream = getStreamByID(stream.id());
+    dispatch_sync_with_rethrow(mps_stream->queue(), ^() {
+      mps_stream->synchronize(at::mps::SyncType::COMMIT_AND_WAIT);
+    });
+  }
+
   // NB: These do NOT set the current device
   Stream exchangeStream(Stream s) const override {
     MPSStream* previous = getCurrentMPSStream();
