@@ -1,5 +1,6 @@
 # Owner(s): ["module: c10d"]
 
+import importlib.util
 import itertools
 import json
 import os
@@ -44,7 +45,6 @@ from torch.distributed._symmetric_memory._nccl import (
     NcclCommRegistration,
     register_external_nccl_comm,
 )
-from torch.distributed.distributed_c10d import _TORCHCOMM_AVAILABLE
 from torch.testing._internal.common_cuda import SM100OrLater, SM89OrLater, SM90OrLater
 from torch.testing._internal.common_device_type import (
     dtypes,
@@ -4410,7 +4410,7 @@ class TorchCommsCudaSymmMemTest(MultiProcContinuousTest):
     @skipIf(
         not PLATFORM_SUPPORTS_SYMM_MEM, "SymmMem is not supported on this ROCm arch"
     )
-    @skipIf(not _TORCHCOMM_AVAILABLE, "torchcomms not installed")
+    @skipIf(importlib.util.find_spec("torchcomms") is None, "torchcomms not installed")
     @skipIf(TEST_WITH_ROCM, "torchcomms nccl backend not available on ROCm")
     @skip_if_lt_x_gpu(2)
     @parametrize("use_pg_for_rendezvous", [True, False])

@@ -25,20 +25,21 @@ compile_on_one_rank: bool = Config(
     deprecation_message="use torch.compiler.config.compile_on_one_rank instead",
 )
 
-# When enabled, uses TorchComms for communication backend instead of the
-# traditional ProcessGroup backends (NCCL, Gloo, etc.).
+# Deprecated no-op. TorchComms backends register through the
+# ``torch.distributed.backends`` entry point group instead, e.g.
+# ``init_process_group(backend="cuda:torchcomms-ncclx")``.
 use_torchcomms: bool = Config(
     default=False,
-    env_name_default="TORCH_DISTRIBUTED_USE_TORCHCOMMS",
+    deprecated=True,
+    deprecation_message="has no effect; select a TorchComms backend by name, "
+    'e.g. backend="cuda:torchcomms-ncclx"',
 )
 
 # When enabled, each adjacent directed physical-rank edge uses a separate
 # communicator. Opposite directions and distinct rank pairs are isolated;
 # logical-stage edges mapped to the same directed rank pair share one FIFO.
 #
-# This flag force-enables the behavior; it is auto-enabled when TorchComms is in
-# use regardless of this flag (see PipelineStage), so it mainly matters for the
-# non-TorchComms backends. Schedule initialization creates one child
+# Schedule initialization creates one child
 # communicator per directed physical-rank edge, then preconnects its
 # send/receive path before execution or graph capture.
 # Setup cost is proportional to the stage assignment's disjoint edge rounds;
